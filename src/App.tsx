@@ -12,7 +12,11 @@ import { AIBriefing } from "./screens/AIBriefing";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    // Do not return scrollTo's result: some browser tweaks patch scrollTo to
+    // return a value, which React would then call as an effect cleanup.
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
