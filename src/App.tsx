@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { AppShell } from "./components/AppShell";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandCenter } from "./screens/CommandCenter";
 import { Opportunities } from "./screens/Opportunities";
 import { OpportunityDetail } from "./screens/OpportunityDetail";
@@ -19,7 +20,8 @@ export default function App() {
   return (
     <AppShell>
       <ScrollToTop />
-      <Routes>
+      <ErrorBoundary>
+        <Routes>
         <Route path="/" element={<CommandCenter />} />
         <Route path="/opportunities" element={<Opportunities />} />
         <Route path="/opportunities/:id" element={<OpportunityDetail />} />
@@ -28,7 +30,8 @@ export default function App() {
         <Route path="/workforce" element={<Workforce />} />
         <Route path="/briefing" element={<AIBriefing />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </ErrorBoundary>
     </AppShell>
   );
 }
