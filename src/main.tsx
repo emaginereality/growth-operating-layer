@@ -5,6 +5,20 @@ import App from "./App";
 import { StoreProvider } from "./state/store";
 import "./index.css";
 
+// Some browser extensions monkey-patch history.pushState/replaceState with
+// broken wrappers, which crashes client-side routing. Guard both so a throwing
+// wrapper cannot take the app down with it.
+for (const method of ["pushState", "replaceState"] as const) {
+  const original = window.history[method].bind(window.history);
+  window.history[method] = (...args: Parameters<History["pushState"]>) => {
+    try {
+      return original(...args);
+    } catch (err) {
+      console.warn(`history.${method} threw (ignored so navigation can continue):`, err);
+    }
+  };
+}
+
 // Last-resort visibility: if an uncaught error unmounts the app entirely,
 // paint the error on screen instead of leaving a blank page.
 function showFatal(message: string) {
@@ -32,8 +46,15 @@ function showFatal(message: string) {
     root.appendChild(panel);
   }, 0);
 }
-window.addEventListener("error", (e) => showFatal(e.message || String(e.error)));
-window.addEventListener("unhandledrejection", (e) => showFatal(String(e.reason)));
+window.addEventListener("error", (e) => {
+  const stack = e.error instanceof Error && e.error.stack ? `\n\n${e.error.stack}` : "";
+  const where = e.filename ? `\n\nat ${e.filename}:${e.lineno}:${e.colno}` : "";
+  showFatal(`${e.message || String(e.error)}${stack || where}`);
+});
+window.addEventListener("unhandledrejection", (e) => {
+  const stack = e.reason instanceof Error && e.reason.stack ? e.reason.stack : String(e.reason);
+  showFatal(stack);
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
