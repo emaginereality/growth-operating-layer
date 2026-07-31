@@ -19,9 +19,9 @@ function ScrollToTop() {
 export default function App() {
   const { pathname } = useLocation();
   return (
-    <AppShell>
-      <ScrollToTop />
-      <ErrorBoundary key={pathname}>
+    <ErrorBoundary key={pathname}>
+      <AppShell>
+        <ScrollToTop />
         <Routes>
         <Route path="/" element={<CommandCenter />} />
         <Route path="/opportunities" element={<Opportunities />} />
@@ -32,7 +32,7 @@ export default function App() {
         <Route path="/briefing" element={<AIBriefing />} />
         <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </ErrorBoundary>
-    </AppShell>
+      </AppShell>
+    </ErrorBoundary>
   );
 }
