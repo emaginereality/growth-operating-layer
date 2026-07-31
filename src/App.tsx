@@ -17,10 +17,11 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <AppShell>
       <ScrollToTop />
-      <ErrorBoundary>
+      <ErrorBoundary key={pathname}>
         <Routes>
         <Route path="/" element={<CommandCenter />} />
         <Route path="/opportunities" element={<Opportunities />} />
